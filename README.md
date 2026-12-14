@@ -126,6 +126,7 @@ needs only Docker (or Podman) and `make`:
 ```bash
 make docker              # build the pose-build image, once
 make pose-common-test    # labeling library and its tests
+make pose-sink-test      # wire protocol and session tests
 make help                # every other target
 ```
 

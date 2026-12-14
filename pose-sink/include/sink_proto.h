@@ -203,7 +203,7 @@
 #define SINK_TARGET_GPU        6u          /* GPU HBM: name "gpuN", base = 0, size = labelable bytes, sector = 0 */
 #define SINK_GPU_DECLARED      7u          /* a GPU's whole HBM, name "gpuN" */
 #define SINK_GPU_RESERVED      8u          /* HBM not labelable: "driver" (held when inventoried), "headroom" */
-#define SINK_KIND_MAX          5u
+#define SINK_KIND_MAX          SINK_GPU_RESERVED   /* the highest kind; an Inventory entry above it is malformed */
 
 /* Progress frames from a source generating a session, at most this often. */
 #define SINK_PROGRESS_INTERVAL_MS 1000

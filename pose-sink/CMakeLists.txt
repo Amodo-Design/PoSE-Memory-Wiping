@@ -35,3 +35,18 @@ target_compile_options(pose-sink PRIVATE -Wall -Wextra -Wpedantic -Werror)
 # physical addresses, and disk offsets pass 4 GiB.
 target_compile_definitions(pose-sink PUBLIC _FILE_OFFSET_BITS=64)
 target_compile_definitions(pose-sink PRIVATE _GNU_SOURCE)
+
+# ── tests ─────────────────────────────────────────────────────────────────────
+# Built only when pose-sink is configured on its own (`make pose-sink-test`),
+# not when a daemon pulls the library in with add_subdirectory.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    enable_testing()
+
+    foreach(t proto net session)
+        add_executable(test_${t} test/test_${t}.c)
+        target_link_libraries(test_${t} PRIVATE pose-sink)
+        target_compile_options(test_${t} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_compile_definitions(test_${t} PRIVATE _GNU_SOURCE)
+        add_test(NAME ${t} COMMAND test_${t})
+    endforeach()
+endif()

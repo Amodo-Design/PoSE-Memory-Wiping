@@ -30,6 +30,7 @@ cmake_build = $(DOCKER) bash -c " \
 .PHONY: help docker kernel-aarch64 kernel-x86_64 \
 	pose-common-aarch64 pose-common-x86_64 pose-common-test pose-common-clean \
 	pose-init-aarch64 pose-init-x86_64 pose-init-clean \
+	pose-sink-test pose-sink-clean \
 	sink-daemon-aarch64 sink-daemon-x86_64 sink-daemon-armv7 sink-daemon-clean \
 	source-daemon-aarch64 source-daemon-x86_64 source-daemon-clean \
 	verifier verifier-test verifier-clean \
@@ -55,6 +56,8 @@ help:
 	@echo "  make pose-init-aarch64   static PID 1 shim -> pose-init/build-aarch64/pose-init"
 	@echo "  make pose-init-x86_64    static PID 1 shim -> pose-init/build-x86_64/pose-init"
 	@echo "  make pose-init-clean     remove the pose-init build directories"
+	@echo "  make pose-sink-test      build the sink library for the container's own arch and run its tests"
+	@echo "  make pose-sink-clean     remove the pose-sink build directories"
 	@echo "  make sink-daemon-aarch64 label sink (DPU)       -> sink-daemon/build-aarch64/sink-daemon"
 	@echo "  make sink-daemon-x86_64  label sink (x86 host)  -> sink-daemon/build-x86_64/sink-daemon"
 	@echo "  make sink-daemon-armv7   label sink (BMC)       -> sink-daemon/build-armv7/sink-daemon"
@@ -113,6 +116,18 @@ pose-init-x86_64: docker
 
 pose-init-clean:
 	rm -rf pose-init/build-aarch64 pose-init/build-x86_64
+
+pose-sink-test: docker
+	$(DOCKER) bash -c ' \
+	  arch=$$(uname -m); \
+	  cmake -S /work/pose-sink -B /work/pose-sink/build-$$arch \
+	    -DCMAKE_TOOLCHAIN_FILE=/work/cmake/$$arch-linux-gnu.cmake \
+	    -DCMAKE_BUILD_TYPE=MinSizeRel && \
+	  cmake --build /work/pose-sink/build-$$arch && \
+	  ctest --test-dir /work/pose-sink/build-$$arch --output-on-failure'
+
+pose-sink-clean:
+	rm -rf pose-sink/build pose-sink/build-aarch64 pose-sink/build-x86_64
 
 sink-daemon-aarch64: docker
 	$(call cmake_build,sink-daemon,aarch64)
